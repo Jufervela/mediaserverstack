@@ -135,9 +135,9 @@ main() {
   echo
 
   # Jellyfin (network.xml — puede no tener <BaseUrl>)
-  wait_for_config jellyfin /config/network.xml 180
-  set_baseurl_jellyfin jellyfin /config/network.xml /jellyfin
-  echo
+  #wait_for_config jellyfin /config/network.xml 180
+  #set_baseurl_jellyfin jellyfin /config/network.xml /jellyfin
+  #echo
 
   # Jellyseerr: depende de la versión. Si soporta APP_BASE_URL como env var,
   # hay que setearlo en el compose antes del primer boot. Si no, queda en root.
@@ -149,7 +149,7 @@ main() {
   echo
 
   # Restart apps para que apliquen cambios
-  restart_apps sonarr radarr bazarr jellyfin
+  restart_apps sonarr radarr bazarr
 
   echo
   log "============================================"

@@ -26,7 +26,8 @@
 
     @jellyfin path /jellyfin*
     handle @jellyfin {
-        reverse_proxy jellyfin:8096
+        # Apunta a la IP estática del LXC 102 en Proxmox
+        reverse_proxy 192.168.3.122:8096 
     }
 
     # Wizarr custom de pablokbs con APPLICATION_ROOT=/wizarr.
