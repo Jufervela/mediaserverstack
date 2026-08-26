@@ -27,7 +27,7 @@ services:
       - TZ=America/Lima
       - AUTO_UPDATE=true
     volumes:
-      - ${CONFIG_DIR:-./config}/jackett:/config
+      - ./config/jackett:/config
       - /nas/torrentes:/downloads
     networks:
       - proxy
@@ -47,12 +47,14 @@ services:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
     restart: unless-stopped
+    ports:
+      - "8989:8989"
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Lima
     volumes:
-      - ${CONFIG_DIR:-./config}/sonarr:/config
+      - ./config/sonarr:/config
       - /nas/series:/nas/series
       - /nas/animes:/nas/animes
       - /nas/torrentes:/nas/torrentes
@@ -63,12 +65,14 @@ services:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     restart: unless-stopped
+    ports:
+      - "7878:7878"
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Lima
     volumes:
-      - ${CONFIG_DIR:-./config}/radarr:/config
+      - ./config/radarr:/config
       - /nas/peliculas:/nas/peliculas
       - /nas/documentales:/nas/documentales
       - /nas/peliculas-anime:/nas/peliculas-anime
@@ -80,12 +84,14 @@ services:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
     restart: unless-stopped
+    ports:
+      - "6767:6767"
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Lima
     volumes:
-      - ${CONFIG_DIR:-./config}/bazarr:/config
+      - ./config/bazarr:/config
       - /nas/series:/nas/series
       - /nas/animes:/nas/animes
       - /nas/peliculas:/nas/peliculas
@@ -103,14 +109,38 @@ services:
     restart: unless-stopped
     ports:
       - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Lima
       - WEBUI_PORT=8080
     volumes:
-      - ${CONFIG_DIR:-./config}/qbittorrent:/config
+      - ./config/qbittorrent:/config
       - /nas/torrentes:/nas/torrentes
+    networks:
+      - proxy
+
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    devices:
+      - /dev/dri:/dev/dri  # Passthrough para transcodificación Intel QSV
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Lima
+    volumes:
+      - ./config/jellyfin:/config
+      - /nas/series:/nas/series
+      - /nas/animes:/nas/animes
+      - /nas/peliculas:/nas/peliculas
+      - /nas/documentales:/nas/documentales
+      - /nas/peliculas-anime:/nas/peliculas-anime
     networks:
       - proxy
 
@@ -119,11 +149,13 @@ services:
     init: true
     container_name: jellyseerr
     restart: unless-stopped
+    ports:
+      - "5055:5055"
     environment:
       - TZ=America/Lima
       - LOG_LEVEL=info
     volumes:
-      - ${CONFIG_DIR:-./config}/jellyseerr:/app/config
+      - ./config/jellyseerr:/app/config
     networks:
       - proxy
 
@@ -131,13 +163,15 @@ services:
     image: docker.io/pablokbs/wizarr
     container_name: wizarr
     restart: unless-stopped
+    ports:
+      - "5690:5690"
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Lima
       - APPLICATION_ROOT=/wizarr
     volumes:
-      - ${CONFIG_DIR:-./config}/wizarr:/config
+      - ./config/wizarr:/config
     networks:
       - proxy
 
